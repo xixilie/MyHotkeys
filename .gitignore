@@ -1,0 +1,7 @@
+*.log
+*.bak
+*.lnk
+*.out
+*.err
+Thumbs.db
+.DS_Store
