@@ -2,15 +2,18 @@
 
 Windows 上的两个小工具，共用一个 AutoHotkey v2 脚本和一个托盘图标。选中文字时不用先移动光标，切换 ChatGPT 对话时也不用把手移到鼠标上。
 
-[下载 MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.0.0/MyHotkeys.ahk) · [English](#english) · [MIT](LICENSE)
+[下载 MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.1.0/MyHotkeys.ahk) · [English](#english) · [MIT](LICENSE)
 
 | 快捷键 | 范围 | 功能 |
 | --- | --- | --- |
 | `Alt + A` | 全局 | 从光标处向左选到行首，等同于 `Shift + Home` |
+| `Alt + D` | 全局 | 从光标处向右选到行尾，等同于 `Shift + End` |
 | `Ctrl + ↑` | ChatGPT 桌面主窗口 | 上一条对话，第一条向上回到最后一条 |
 | `Ctrl + ↓` | ChatGPT 桌面主窗口 | 下一条对话，最后一条向下回到第一条 |
 
-例如在 `abc│def` 中，竖线代表光标。按 `Alt + A` 会选中 `abc`，右侧的 `def` 保持原样。缩进、自动换行和已有选区的处理遵循当前编辑器的 `Shift + Home` 行为。运行期间，脚本会接管其他应用原有的 `Alt + A` 快捷键。
+以 `abc│def` 为例，竖线代表光标。从这个位置按 `Alt + A` 会选中 `abc`，按 `Alt + D` 会选中 `def`。缩进、自动换行和已有选区的处理遵循当前编辑器的 `Shift + Home` 或 `Shift + End` 行为。
+
+脚本运行时会接管其他应用的 `Alt + A` 和 `Alt + D`。在浏览器中可改用 `Ctrl + L` 聚焦地址栏。
 
 ## 使用方法
 
@@ -39,9 +42,10 @@ $ahk = Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe'
 
 ## English
 
-A single script for 64-bit AutoHotkey v2 on Windows. Download [MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.0.0/MyHotkeys.ahk) and double-click it to run. The tray menu lets you pause, resume or exit. To start at sign-in, place a shortcut in `shell:startup`.
+A single script for 64-bit AutoHotkey v2 on Windows. Download [MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.1.0/MyHotkeys.ahk) and double-click it to run. The tray menu lets you pause, resume or exit. To start at sign-in, place a shortcut in `shell:startup`.
 
 - **Alt + A** sends **Shift + Home** globally. It selects from the caret to the beginning of the line using the active editor’s rules.
+- **Alt + D** sends **Shift + End** globally to select from the caret to the end of the line. Use **Ctrl + L** to focus the browser address bar while the script is running.
 - **Ctrl + Up / Down** move through loaded chats in visual order in the ChatGPT desktop window. Navigation wraps at either end. Normal view uses Recents. Activity view includes Priority and date groups.
 
 The sidebar must be open and a chat must be selected. The script uses Windows UI Automation without moving the mouse. It recognizes Chinese and English sidebar labels. Changes to the desktop app’s interface may affect compatibility.

@@ -102,12 +102,15 @@ if A_Args.Length {
     }
     ExitApp(2)
 }
-; Global selection to the start of the line is registered only during normal interactive use.
+; Register the global line-selection keys only during normal interactive use.
 Hotkey("!a", SelectToLineStart)
-A_IconTip := "MyHotkeys · Alt + A 选到行首 · ChatGPT 对话切换"
+Hotkey("!d", SelectToLineEnd)
+A_IconTip := "MyHotkeys · Alt + A / D 选到行首 / 行尾 · ChatGPT 对话切换"
 A_TrayMenu.Delete()
 A_TrayMenu.Add("全局选到行首 · Alt + A", (*) => 0)
 A_TrayMenu.Disable("全局选到行首 · Alt + A")
+A_TrayMenu.Add("全局选到行尾 · Alt + D", (*) => 0)
+A_TrayMenu.Disable("全局选到行尾 · Alt + D")
 A_TrayMenu.Add("ChatGPT 上一条 / 下一条 · Ctrl + ↑ / ↓", (*) => 0)
 A_TrayMenu.Disable("ChatGPT 上一条 / 下一条 · Ctrl + ↑ / ↓")
 A_TrayMenu.Add()
@@ -119,10 +122,14 @@ SelectToLineStart(*) {
     SendEvent "+{Home}"
 }
 
+SelectToLineEnd(*) {
+    SendEvent "+{End}"
+}
+
 ToggleKeys(label, *) {
     Suspend(-1)
     A_TrayMenu.ToggleCheck(label)
-    A_IconTip := A_IsSuspended ? "MyHotkeys · 已暂停" : "MyHotkeys · Alt + A 选到行首 · ChatGPT 对话切换"
+    A_IconTip := A_IsSuspended ? "MyHotkeys · 已暂停" : "MyHotkeys · Alt + A / D 选到行首 / 行尾 · ChatGPT 对话切换"
 }
 
 IsChatWindow() {
