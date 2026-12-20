@@ -1,53 +1,55 @@
-# MyHotkeys
+# MyHotkeys 1.2.0
 
-Windows 上的两个小工具，共用一个 AutoHotkey v2 脚本和一个托盘图标。选中文字时不用先移动光标，切换 ChatGPT 对话时也不用把手移到鼠标上。
+[下载脚本](https://github.com/xixilie/MyHotkeys/releases/download/v1.2.0/MyHotkeys.ahk) · [下载完整 ZIP](https://github.com/xixilie/MyHotkeys/releases/download/v1.2.0/MyHotkeys-v1.2.0.zip) · [更新记录](https://github.com/xixilie/MyHotkeys/releases/tag/v1.2.0) · [English](#english)
 
-[下载 MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.1.0/MyHotkeys.ahk) · [English](#english) · [MIT](LICENSE)
+Windows 桌面快捷键工具，适用于 64 位 AutoHotkey v2。脚本在本机运行，无需联网。托盘菜单支持暂停、恢复和退出。
 
-| 快捷键 | 范围 | 功能 |
+| 快捷键 | 功能 | 范围 |
 | --- | --- | --- |
-| `Alt + A` | 全局 | 从光标处向左选到行首，等同于 `Shift + Home` |
-| `Alt + D` | 全局 | 从光标处向右选到行尾，等同于 `Shift + End` |
-| `Ctrl + ↑` | ChatGPT 桌面主窗口 | 上一条对话，第一条向上回到最后一条 |
-| `Ctrl + ↓` | ChatGPT 桌面主窗口 | 下一条对话，最后一条向下回到第一条 |
+| `Alt + A` | 从光标选到行首，等同于 `Shift + Home` | 全局 |
+| `Alt + D` | 从光标选到行尾，等同于 `Shift + End` | 全局 |
+| `Ctrl + ↑` | 侧边栏上一条聊天 | ChatGPT 桌面主窗口 |
+| `Ctrl + ↓` | 侧边栏下一条聊天 | ChatGPT 桌面主窗口 |
 
-以 `abc│def` 为例，竖线代表光标。从这个位置按 `Alt + A` 会选中 `abc`，按 `Alt + D` 会选中 `def`。缩进、自动换行和已有选区的处理遵循当前编辑器的 `Shift + Home` 或 `Shift + End` 行为。
+以 `abc│def` 为例，竖线代表光标。从这个位置按 `Alt + A` 会选中 `abc`，按 `Alt + D` 会选中 `def`。缩进、换行和已有选区由编辑器处理。脚本运行时会接管这两个全局组合键，浏览器地址栏可改用 `Ctrl + L`。
 
-脚本运行时会接管其他应用的 `Alt + A` 和 `Alt + D`。在浏览器中可改用 `Ctrl + L` 聚焦地址栏。
+## 安装与更新
 
-## 使用方法
+1. 安装 [AutoHotkey v2](https://www.autohotkey.com/) 64 位版。将 `MyHotkeys.ahk` 放入固定目录。升级前先用托盘菜单退出旧版，备份并替换脚本。
+2. 双击脚本运行。若已有 1.2.0 实例，第二个实例会退出；更新时务必先退出原进程。需要自启时，按 `Win + R`，输入 `shell:startup`，放入指向脚本的快捷方式即可。
+3. 建议在 ChatGPT 的键盘快捷键设置里移除原生的 `Ctrl + ↑` 和 `Ctrl + ↓` 对话绑定，保留 `Ctrl + Alt + [` 和 `Ctrl + Alt + ]`。脚本本身不会写入客户端配置或创建启动项。
+4. 保持左侧栏展开，选中当前列表中的一条聊天。暂停脚本会同时暂停选行和切换功能。
 
-1. 安装 [AutoHotkey v2](https://www.autohotkey.com/) 的 64 位版本，将 `MyHotkeys.ahk` 放到一个固定文件夹。
-2. 退出其他使用相同快捷键的脚本，双击 `MyHotkeys.ahk`。右键托盘图标可以暂停、恢复或退出。
-3. 需要登录自启时，按 `Win + R`，输入 `shell:startup`，将脚本快捷方式放入打开的文件夹。删除该快捷方式即可取消自启。脚本自身不会注册启动项。
+## 1.2.0 的切换逻辑
 
-## 对话顺序
+- 正常视图使用最近列表。活动视图包含优先事项和日期分组。按屏幕纵坐标排序，跳过标题、文件夹、归档按钮和加载占位。
+- 每次按键移动一条，长按不连跳。快速按键按顺序处理，最多排队 16 次。切换窗口、列表异常或无法确认选中结果时停止剩余操作。
+- 在点击前核对每行和对应按钮，滚动后重新确认相邻关系。列表变化时有限重读。发出一次切换后等目标高亮，超时停止，避免重复触发。
+- 首尾循环以客户端已加载且可识别的聊天为准。若末端检测到加载占位，向下切换前会给客户端一些时间加载下一页。长列表可能仍有未加载的历史聊天。
+- 在客户端界面结构改变、侧边栏折叠、没有明确选中项或界面重排时，可能无法切换。请先展开侧边栏、选中一条对话，等列表稳定后再按。工作视图需提供可读的 Windows UI Automation 聊天控件。
 
-正常视图只遍历最近列表。活动视图会跨越优先事项、今天、昨天等分组，优先事项为空时也能使用。脚本会跳过项目文件夹、分组标题、归档和菜单按钮。
+## 自检
 
-按键时，脚本通过 Windows UI Automation 读取当前侧边栏，按聊天行的垂直位置排序，用 `current=page` 识别选中项，再调用目标行的操作。只处理客户端已加载的对话。请保持侧边栏展开，并选中列表中的一条对话。如果列表正在重排或没有唯一选中项，脚本会停止本次切换并显示提示。
-
-脚本在本地处理控件信息，无需网络连接，也不会写入对话标题或消息日志。ChatGPT 客户端的界面结构变更可能需要适配。
-
-## 验证
-
-在脚本目录中运行以下 PowerShell 命令。请使用独立的测试副本，避免同路径的单实例机制替换正在运行的脚本。
+在脚本目录中运行以下 PowerShell 命令。1.2.0 的测试和诊断不注册热键，也不会替换运行中的 1.2.0 实例。
 
 ```powershell
 $ahk = Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe'
 & $ahk /ErrorStdOut=UTF-8 .\MyHotkeys.ahk --test | Out-Host
 ```
 
-`--test` 使用模拟列表检查双视图筛选、上下切换及首尾循环。另一个选项 `--check` 需要 ChatGPT 位于前台，它只读取当前视图、行数和上下目标序号，不切换聊天。
+`--test` 使用模拟列表检查方向、行缺失、重排、队列、分页、焦点和超时。要读取真实列表而不打开其他对话，可以运行下面的命令，并在 3 秒内切回 ChatGPT 主窗口。结果只输出视图、行数、序号和耗时。
+
+```powershell
+Start-Sleep -Seconds 3
+& $ahk /ErrorStdOut=UTF-8 .\MyHotkeys.ahk --check | Out-Host
+```
 
 ## English
 
-A single script for 64-bit AutoHotkey v2 on Windows. Download [MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.1.0/MyHotkeys.ahk) and double-click it to run. The tray menu lets you pause, resume or exit. To start at sign-in, place a shortcut in `shell:startup`.
+Run [MyHotkeys.ahk](https://github.com/xixilie/MyHotkeys/releases/download/v1.2.0/MyHotkeys.ahk) with 64-bit AutoHotkey v2 on Windows. Quit any previous copy from the tray before replacing the script. The tray also lets you suspend or resume all hotkeys. For startup, put a shortcut in `shell:startup`.
 
-- **Alt + A** sends **Shift + Home** globally. It selects from the caret to the beginning of the line using the active editor’s rules.
-- **Alt + D** sends **Shift + End** globally to select from the caret to the end of the line. Use **Ctrl + L** to focus the browser address bar while the script is running.
-- **Ctrl + Up / Down** move through loaded chats in visual order in the ChatGPT desktop window. Navigation wraps at either end. Normal view uses Recents. Activity view includes Priority and date groups.
+**Alt + A** and **Alt + D** send Shift + Home and Shift + End globally. In browsers, use Ctrl + L for the address bar.
 
-The sidebar must be open and a chat must be selected. The script uses Windows UI Automation without moving the mouse. It recognizes Chinese and English sidebar labels. Changes to the desktop app’s interface may affect compatibility.
+**Ctrl + Up / Down** follow the visual order of loaded ChatGPT sidebar chats. Normal view uses Recents. Activity view spans Priority and date groups. Keep the sidebar expanded and select a chat. Remove conflicting native shortcuts if needed. The script checks row identity before moving, queues up to 16 steps, and waits for selection confirmation. Ambiguous lists, lost focus or a timeout stop the queue. The UI can change with app updates.
 
-Independent community project. [MIT License](LICENSE).
+Independent project. [MIT License](LICENSE).
